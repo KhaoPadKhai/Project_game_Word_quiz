@@ -1,7 +1,11 @@
+from datetime import UTC, datetime, timedelta
+
 from sqlmodel import Session, select
 from app.models.model_user import User
 from app.schemas.schema_user import UserRegister
 from app.api.core.security import get_password_hash, verify_password
+from app.api.core.config import settings
+
 
 def get_user_by_email(session: Session, email: str) -> User | None:
     statement = select(User).where(User.email == email)
@@ -31,3 +35,11 @@ def authenticate(session: Session, email: str, password: str) -> User | None:
     if not verify_password(password, user.hashed_password):
         return None
     return user
+
+def update_user_password(session: Session, user: User, new_password: str) -> User:
+    user.hashed_password = get_password_hash(new_password)
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
+

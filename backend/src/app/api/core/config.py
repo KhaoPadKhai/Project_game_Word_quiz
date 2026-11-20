@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Literal, Self
 from pydantic import EmailStr, HttpUrl, field_validator, model_validator, computed_field
 
-ENV_FILE = Path(__file__).resolve().parents[4] / ".env"
+ENV_FILE = Path(__file__).resolve().parents[5] / ".env"
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 # ขั้นที่ 2 
     API_V1_STR: str = "/api/v1"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 20
+    EMAIL_RESET_TOKEN_EXPIRE_HOURS: int = 1
     FRONTEND_HOST: str = "http://localhost:5173"
     FASTAPI_ENV: Literal["development"] | None = None
 

@@ -1,0 +1,17 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - mailpit
+
+  mailpit:
+   image: axllent/mailpit
+   ports:
+      - "8025:8025"
+      - "1025:1025"
