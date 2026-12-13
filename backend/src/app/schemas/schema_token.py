@@ -6,6 +6,7 @@ class TokenBase(SQLModel):
     
 class Token_payload(SQLModel): #
     sub: str | None = None
+    type: str | None = None # เพื่อ
 
 class Message(SQLModel): # message to client
     message: str

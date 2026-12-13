@@ -8,7 +8,7 @@ from app.api.core.config import settings
 
 
 def get_user_by_email(session: Session, email: str) -> User | None:
-    statement = select(User).where(User.email == email)
+    statement = select(User).where(User.email == email.lower()) # ถ้า user กรอกเป็นตัวพิมพ์ใหญ่มา จะเปลี่ยนเป็นตัวพิมพ์เล็กก่อนค้นหาในฐานข้อมูล
     session_user = session.exec(statement).first()
     return session_user
 

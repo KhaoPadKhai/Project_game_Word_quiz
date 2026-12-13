@@ -8,9 +8,6 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_LINK_MODE=copy \
     PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libtk8.6 \
-    && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml uv.lock ./
 

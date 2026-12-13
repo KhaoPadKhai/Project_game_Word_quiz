@@ -31,13 +31,14 @@ def current_user(session: SessionDep, token: TokenDep) -> User:
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[security.ALGORITHM])
         token_data = Token_payload(**payload)
-        if token_data.sub is None:
+        if token_data.sub is None or token_data.type != security.ACCESS_TOKEN_TYPE:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Could not validate credentials"
             )
+        # ดักจับถ้าแปลง sub เป็น uuid ไม่ได้ หรือ token หมดอายุ หรือ token ไม่ถูกต้อง
         user_id = uuid.UUID(token_data.sub)
-    except (PyJWTError, ValidationError):
+    except (PyJWTError, ValidationError,ValueError):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Could not validate credentials"
