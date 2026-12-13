@@ -1,10 +1,19 @@
 import warnings
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import Literal, Self
-from pydantic import EmailStr, HttpUrl, field_validator, model_validator, computed_field
+from typing import Any, Literal, Self, Annotated
+from pydantic import EmailStr, HttpUrl, field_validator, model_validator, computed_field, BeforeValidator, AnyUrl
 
-ENV_FILE = Path(__file__).resolve().parents[4] / ".env"
+ENV_FILE = next((p / ".env" for p in Path(__file__).resolve().parents if (p / ".env").exists()), None)
+
+def parse_cors(v: Any) -> list[str] | str:
+    if isinstance(v, str) and not v.startswith("["):
+        return [i.strip() for i in v.split(",") if i.strip()]
+    elif isinstance(v, list | str):
+        return v
+    raise ValueError(v)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
@@ -13,10 +22,12 @@ class Settings(BaseSettings):
     )
     PROJECT_NAME: str
     SECRET_KEY: str
+
     
 # ขั้นที่ 2 
     API_V1_STR: str = "/api/v1"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 20
+    EMAIL_RESET_TOKEN_EXPIRE_HOURS: int = 1
     FRONTEND_HOST: str = "http://localhost:5173"
     FASTAPI_ENV: Literal["development"] | None = None
 
@@ -28,6 +39,18 @@ class Settings(BaseSettings):
     # ขั้นที่ 5 set default email
     EMAILS_FROM_EMAIL: EmailStr | None = None
     EMAILS_FROM_NAME: str | None = None
+
+    
+
+    BACKEND_CORS_ORIGINS: Annotated[
+        list[AnyUrl] | str, BeforeValidator(parse_cors)
+    ] = []
+    @computed_field
+    @property
+    def all_cors_origins(self) -> list[str]:
+        return [str(origin).rstrip("/") for origin in self.BACKEND_CORS_ORIGINS] + [
+            self.FRONTEND_HOST.rstrip("/")
+        ]
     
     @field_validator("DATABASE_URL", mode= "before") 
     @classmethod
@@ -70,6 +93,7 @@ class Settings(BaseSettings):
     def _enforce_non_default_secrets(self) -> Self:
         self._check_default_secret("SECRET_KEY", self.SECRET_KEY)
         return self
+    
     
     
 settings = Settings()
