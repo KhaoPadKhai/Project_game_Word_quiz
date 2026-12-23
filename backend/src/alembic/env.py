@@ -6,7 +6,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from sqlmodel import SQLModel
+
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -24,6 +24,9 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 from sqlmodel import SQLModel
 from app.models.model_user import User
+from app.models.model_refresh_token import RefreshToken
+from app.models.model_stage import Stage
+from app.models.model_word import Word
 
 target_metadata = SQLModel.metadata
 

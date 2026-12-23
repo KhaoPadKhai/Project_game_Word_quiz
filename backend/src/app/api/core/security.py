@@ -1,4 +1,5 @@
 from datetime import datetime, UTC, timedelta
+import secrets, hashlib
 import jwt
 from typing import Any
 from pwdlib import PasswordHash
@@ -44,3 +45,10 @@ def verify_password_reset_token(token: str) -> str | None: #ตรงนี้�
     if not isinstance(decoded_token.get("sub"), str):
         return None
     return decoded_token.get("sub")
+
+# refresh token
+def generate_refresh_token() -> str:
+    return secrets.token_urlsafe(32)
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()

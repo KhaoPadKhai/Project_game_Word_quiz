@@ -2,12 +2,15 @@
 from typing import Any
 from app.api.core.security import verify_password
 from typing_extensions import Annotated
-from fastapi import Depends, HTTPException, status, APIRouter
+from fastapi import Depends, HTTPException, status, APIRouter, Request, Response
 from app.schemas.schema_user import UserPublic, UserRegister, UserUpdateMe, UserUpdatePassword
 
 from app import curd
 from app.api.deps import Current_userDep, SessionDep
 from app.schemas.schema_token import Message
+from app.api.core.config import settings
+from app.api.routes.login import _set_refresh_cookie, _clear_refresh_cookie
+
 
 router = APIRouter(
     prefix="/auth",
@@ -29,7 +32,13 @@ def read_users_me(current_user: Current_userDep) -> Any:
     return current_user
 
 @router.post("/logout", response_model=Message)
-def logout(current_user: Current_userDep) -> Message:
+def logout(request: Request, response: Response, session: SessionDep) -> Message:
+    raw_refresh = request.cookies.get(settings.REFRESH_TOKEN_COOKIE_NAME)
+    if raw_refresh:
+        db_token = curd.get_refresh_token(session, raw_refresh)
+        if db_token and not db_token.is_revoked:
+            curd.revoke_refresh_token(session, db_token)
+    _clear_refresh_cookie(response)
     return Message(message="Logged out successfully")
 
 @router.patch("/update-me", response_model=UserPublic)

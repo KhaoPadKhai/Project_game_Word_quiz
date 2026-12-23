@@ -9,6 +9,7 @@ def get_datetime_utc() -> datetime:
     return datetime.now(UTC)
 
 class User(UserBase, table=True):
+    
     id: uuid.UUID = Field(default_factory=uuid7, primary_key=True)
     hashed_password: str
     created_at: datetime | None = Field(

@@ -56,3 +56,13 @@ def current_user(session: SessionDep, token: TokenDep) -> User:
         )
     return user
 Current_userDep = Annotated[User, Depends(current_user)]
+
+def get_current_active_superuser(current_user: Current_userDep) -> User:
+    if not current_user.is_superuser:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="The user doesn't have enough privileges"
+        )
+    return current_user
+
+CurrentSuperuserDep = Annotated[User, Depends(get_current_active_superuser)]
