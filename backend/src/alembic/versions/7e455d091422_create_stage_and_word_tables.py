@@ -54,3 +54,4 @@ def downgrade() -> None:
     op.drop_table('word')
     op.drop_table('stage')
     # ### end Alembic commands ###
+
